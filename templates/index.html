@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Breast Cancer Prediction System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .warning strong {
+            color: #856404;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1.05em;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            display: none;
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .result.benign {
+            background: #d4edda;
+            border: 2px solid #28a745;
+        }
+
+        .result.malignant {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+        }
+
+        .result h2 {
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+
+        .result.benign h2 {
+            color: #155724;
+        }
+
+        .result.malignant h2 {
+            color: #721c24;
+        }
+
+        .confidence {
+            margin-top: 15px;
+            font-size: 1.1em;
+        }
+
+        .confidence-bar {
+            background: #f0f0f0;
+            height: 30px;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            transition: width 0.5s ease;
+        }
+
+        .confidence-fill.benign {
+            background: #28a745;
+        }
+
+        .confidence-fill.malignant {
+            background: #dc3545;
+        }
+
+        .error {
+            display: none;
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎗️ Breast Cancer Prediction System</h1>
+            <p>Machine Learning Educational Project</p>
+        </div>
+
+        <div class="warning">
+            <strong>⚠️ EDUCATIONAL PURPOSE ONLY</strong>
+            This system is a student project and must NOT be used for medical diagnosis. 
+            Always consult qualified healthcare professionals for medical advice.
+        </div>
+
+        <form id="predictionForm">
+            <div class="form-group">
+                <label for="mean radius">Mean Radius:</label>
+                <input type="number" step="0.01" id="mean radius" name="mean radius" 
+                       placeholder="e.g., 14.5" required>
+            </div>
+
+            <div class="form-group">
+                <label for="mean texture">Mean Texture:</label>
+                <input type="number" step="0.01" id="mean texture" name="mean texture" 
+                       placeholder="e.g., 20.5" required>
+            </div>
+
+            <div class="form-group">
+                <label for="mean perimeter">Mean Perimeter:</label>
+                <input type="number" step="0.01" id="mean perimeter" name="mean perimeter" 
+                       placeholder="e.g., 95.0" required>
+            </div>
+
+            <div class="form-group">
+                <label for="mean area">Mean Area:</label>
+                <input type="number" step="0.01" id="mean area" name="mean area" 
+                       placeholder="e.g., 650.0" required>
+            </div>
+
+            <div class="form-group">
+                <label for="mean smoothness">Mean Smoothness:</label>
+                <input type="number" step="0.0001" id="mean smoothness" name="mean smoothness" 
+                       placeholder="e.g., 0.10" required>
+            </div>
+
+            <button type="submit" class="btn">🔍 Predict</button>
+        </form>
+
+        <div class="loading">
+            <div class="spinner"></div>
+            <p>Analyzing data...</p>
+        </div>
+
+        <div class="error" id="errorMessage"></div>
+
+        <div class="result" id="resultDiv">
+            <h2 id="predictionText"></h2>
+            <p id="predictionDescription"></p>
+            
+            <div class="confidence">
+                <p><strong>Confidence Levels:</strong></p>
+                
+                <p>Benign (Not Cancer):</p>
+                <div class="confidence-bar">
+                    <div class="confidence-fill benign" id="benignBar">0%</div>
+                </div>
+                
+                <p>Malignant (Cancer):</p>
+                <div class="confidence-bar">
+                    <div class="confidence-fill malignant" id="malignantBar">0%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Hide previous results
+            document.getElementById('resultDiv').style.display = 'none';
+            document.getElementById('errorMessage').style.display = 'none';
+            document.querySelector('.loading').style.display = 'block';
+            
+            // Get form data
+            const formData = new FormData(this);
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                document.querySelector('.loading').style.display = 'none';
+                
+                if (response.ok) {
+                    // Display result
+                    const resultDiv = document.getElementById('resultDiv');
+                    const isBenign = data.prediction_class === 1;
+                    
+                    resultDiv.className = 'result ' + (isBenign ? 'benign' : 'malignant');
+                    resultDiv.style.display = 'block';
+                    
+                    document.getElementById('predictionText').textContent = data.prediction;
+                    
+                    if (isBenign) {
+                        document.getElementById('predictionDescription').textContent = 
+                            'The model predicts this tumor is likely benign (non-cancerous).';
+                    } else {
+                        document.getElementById('predictionDescription').textContent = 
+                            'The model predicts this tumor may be malignant (cancerous).';
+                    }
+                    
+                    // Update confidence bars
+                    const benignBar = document.getElementById('benignBar');
+                    const malignantBar = document.getElementById('malignantBar');
+                    
+                    benignBar.style.width = data.confidence.benign + '%';
+                    benignBar.textContent = data.confidence.benign.toFixed(2) + '%';
+                    
+                    malignantBar.style.width = data.confidence.malignant + '%';
+                    malignantBar.textContent = data.confidence.malignant.toFixed(2) + '%';
+                    
+                } else {
+                    // Display error
+                    const errorDiv = document.getElementById('errorMessage');
+                    errorDiv.textContent = 'Error: ' + (data.error || 'Unknown error occurred');
+                    errorDiv.style.display = 'block';
+                }
+                
+            } catch (error) {
+                document.querySelector('.loading').style.display = 'none';
+                const errorDiv = document.getElementById('errorMessage');
+                errorDiv.textContent = 'Error: ' + error.message;
+                errorDiv.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
