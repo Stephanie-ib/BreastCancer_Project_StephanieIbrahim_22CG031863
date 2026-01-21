@@ -1,0 +1,13 @@
+BREAST CANCER PREDICTION
+
+Name: Ibrahim Stephanie Filimiyan
+
+Matric No: 22CG031863
+
+Machine Learning Algorithm Used: Logistic Regression
+
+Model persistence method used (e.g., Joblib or Pickle): Joblib (Pickle-based serialization)
+
+Live URL of the hosted application: https://breastcancer-project-stephanieibrahim.onrender.com/
+
+GitHub repository link: https://github.com/Stephanie-ib/BreastCancer_Project_StephanieIbrahim_22CG031863
